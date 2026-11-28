@@ -1,0 +1,21 @@
+# 账号凭证 / 密钥，绝不提交
+app_keys.json
+session.json
+pp_cookie.txt
+
+# 抓包与脱壳产物（体积大且含账号数据）
+*.har
+*.apk
+脱壳dex/
+*脱壳源码*.zip
+sources/
+
+# 调试脚本
+_dev/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/

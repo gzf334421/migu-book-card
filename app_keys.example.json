@@ -1,0 +1,9 @@
+{
+  "_readme": "可选文件。脚本已内置 7.71.0 的 5 个 App 级常量密钥；需要覆盖时才复制成 app_keys.json 并填值。",
+  "_where": "req_public / resp_private 来自 FormaEnv；local_token_key / app_client 来自 assets/misc；encrypt_key 为 x-cmread-msisdn 的 AES 密钥",
+  "req_public": "",
+  "resp_private": "",
+  "local_token_key": "",
+  "encrypt_key": "",
+  "app_client": ""
+}
