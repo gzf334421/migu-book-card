@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# 书香账号、登录态与自动续期设置，禁止提交
+data/
+.testdata/
+*.log
+.DS_Store
+Thumbs.db

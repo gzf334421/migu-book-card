@@ -1,0 +1,4 @@
+-keep class com.gzf.migubook.** { *; }
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-dontwarn org.json.**
