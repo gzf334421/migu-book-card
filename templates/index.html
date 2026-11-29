@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="咪咕书香兑书卡管理：查看有效期、单卡续期、自动检查。">
+  <title>咪咕书香</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/migu-book.css">
+  <script src="/static/migu-book.js" defer></script>
+</head>
+<body>
+<main class="rt-shell mb-shell">
+  <header class="mb-appbar">
+    <div class="mb-brand">
+      <span class="mb-mark">书</span>
+      <span><strong>咪咕书香</strong><small>兑书卡管理</small></span>
+    </div>
+    <span class="mb-version">v{{ version }}</span>
+  </header>
+  <section class="rt-heading mb-heading">
+    <div>
+      <p class="mb-kicker">兑书卡管理</p>
+      <h1>咪咕书香</h1>
+      <p>登录书香账号，查看兑书卡有效期，一键续期；可开启定时检查并自动续期。</p>
+    </div>
+    <div class="rt-actions">
+      <button type="button" id="mb-refresh" class="secondary">刷新</button>
+      <button type="button" id="mb-check" class="primary">立即检查</button>
+    </div>
+  </section>
+
+  <p id="mb-feedback" class="rt-feedback mb-feedback" role="status" aria-live="polite" hidden></p>
+
+  <section class="mb-summary" aria-label="书香概览">
+    <article class="mb-stat"><span>书香账号</span><strong id="mb-stat-accounts">0</strong><small id="mb-stat-active">0 个在线</small></article>
+    <article class="mb-stat"><span>书卡总数</span><strong id="mb-stat-cards">0</strong><small>已同步到本机</small></article>
+    <article class="mb-stat"><span>可续期</span><strong id="mb-stat-eligible">0</strong><small>按书香官方状态</small></article>
+    <article class="mb-stat"><span>最近到期</span><strong id="mb-stat-expiry" class="mb-stat-date">—</strong><small>当前账号中最早</small></article>
+  </section>
+
+  <div class="mb-top-grid">
+    <section class="rt-panel mb-login-panel" aria-labelledby="mb-login-title">
+      <div class="rt-list-head">
+        <div>
+          <h2 id="mb-login-title">书香账号登录</h2>
+          <p>使用书香绑定手机号接收短信验证码。登录成功后只在本机保存会话，不保存短信验证码。</p>
+        </div>
+      </div>
+      <div class="mb-login-form">
+        <label class="mb-field">
+          <span>手机号</span>
+          <input id="mb-phone" class="rt-input" type="tel" maxlength="11" inputmode="numeric" autocomplete="tel" placeholder="11 位手机号">
+        </label>
+        <div class="mb-code-row">
+          <label class="mb-field mb-code-field">
+            <span>短信验证码</span>
+            <input id="mb-code" class="rt-input" type="text" maxlength="8" inputmode="numeric" autocomplete="one-time-code" placeholder="验证码">
+          </label>
+          <button type="button" id="mb-send" class="secondary mini">发送验证码</button>
+        </div>
+        <button type="button" id="mb-login" class="primary mb-login-button">登录书香</button>
+        <p id="mb-login-error" class="mb-form-error" role="alert" hidden></p>
+        <p class="rt-hint">验证码由书香官方发送；输入验证码后点击“登录书香”。若提示“票据无效”，请重新获取验证码。已有账号重新登录会覆盖旧会话。</p>
+      </div>
+    </section>
+
+    <section class="rt-panel mb-account-panel" aria-labelledby="mb-account-title">
+      <div class="rt-list-head mb-account-head">
+        <div>
+          <h2 id="mb-account-title">我的书香账号</h2>
+          <p>选择一个账号查看书卡；账号过期后需要重新登录。</p>
+        </div>
+        <div class="rt-list-tools">
+          <button type="button" id="mb-renew-all" class="primary mini mb-renew-all-button" title="对所有已登录账号的可续期书卡逐个提交续期" disabled>一键续期全部账号书卡</button>
+        </div>
+      </div>
+      <div class="mb-account-filter">
+        <input id="mb-account-filter" class="rt-input" type="search" placeholder="输入手机号筛选账号" autocomplete="off" aria-label="筛选书香账号">
+        <span id="mb-account-filter-count" class="mb-account-filter-count"></span>
+      </div>
+      <div id="mb-account-list" class="mb-account-list">
+        <p class="rt-hint">正在读取账号…</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="rt-panel mb-cards-panel" aria-labelledby="mb-cards-title">
+    <div class="rt-list-head mb-cards-head">
+      <div>
+        <h2 id="mb-cards-title">兑书卡</h2>
+        <p id="mb-cards-subtitle">登录后选择账号查看书卡。</p>
+      </div>
+      <div class="mb-card-actions">
+        <button type="button" id="mb-refresh-cards" class="secondary mini" disabled>刷新书卡</button>
+        <button type="button" id="mb-renew-account" class="secondary mini" disabled>续期当前账号</button>
+      </div>
+    </div>
+    <div class="mb-table-wrap">
+      <table class="mb-table">
+        <thead>
+          <tr><th>书卡</th><th>有效期至</th><th>剩余</th><th>权益点</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody id="mb-card-body">
+          <tr><td colspan="6" class="mb-empty">选择一个账号后显示书卡。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="mb-cards-hint" class="rt-hint">生效=发卡下发时间；有效期至=当前延期周期起点；预计下次续期有效期可至=到期时间。不可续期的卡不会提交续期。</p>
+  </section>
+
+  <section class="rt-panel mb-auto-panel" aria-labelledby="mb-auto-title">
+    <div class="rt-list-head">
+      <div>
+        <h2 id="mb-auto-title">自动检查与续期</h2>
+        <p>开启后，本应用会按间隔检查所有书香账号；有可续期书卡时自动提交续期。</p>
+      </div>
+      <span id="mb-auto-status" class="rt-auto-state">正在读取</span>
+    </div>
+    <div class="mb-auto-row">
+      <label class="rt-toggle mb-toggle">
+        <span><strong>定时检查并自动续期</strong><small>只对已登录且会话有效的账号执行</small></span>
+        <input type="checkbox" id="mb-auto-enabled" role="switch">
+      </label>
+      <label class="mb-field mb-interval">
+        <span>检查间隔</span>
+        <select id="mb-interval" class="rt-input">
+          <option value="60">每 1 小时</option>
+          <option value="180">每 3 小时</option>
+          <option value="360">每 6 小时</option>
+          <option value="720">每 12 小时</option>
+          <option value="1440">每 24 小时</option>
+        </select>
+      </label>
+      <button type="button" id="mb-save-settings" class="secondary mini">保存设置</button>
+    </div>
+    <p id="mb-auto-hint" class="rt-hint">自动续期不会绕过书香校验；登录态失效时会记录失败，需重新登录。</p>
+  </section>
+
+  <details class="rt-rules">
+    <summary>说明</summary>
+    <div>
+      <p>书香登录使用短信验证码，验证码只用于当次登录，不写入本地文件。</p>
+      <p>书卡、续期和会话均来自书香官方接口；本页只做展示与提交，不修改书卡规则。自动续期开关关闭时不会发起任何检查或续期请求。</p>
+    </div>
+  </details>
+</main>
+</body>
+</html>
